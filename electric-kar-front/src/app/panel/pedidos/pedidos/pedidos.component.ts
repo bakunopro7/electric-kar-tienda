@@ -19,7 +19,7 @@ const DEFAULT_META: Paginated<PedidoAdmin>['meta'] = {
   imports: [FormsModule, MoneyPipe, DatePipe],
   template: `
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <h2 class="text-xl font-bold">Pedidos</h2>
+      <h2 class="ek-panel-titulo">Pedidos</h2>
       <select [(ngModel)]="estadoFiltro" (ngModelChange)="onEstadoChange($event)" class="ek-input">
         <option value="">Todos los estados</option>
         @for (e of estados; track e) { <option [value]="e">{{ e }}</option> }
@@ -28,22 +28,22 @@ const DEFAULT_META: Paginated<PedidoAdmin>['meta'] = {
 
     <div class="card mt-4 overflow-x-auto">
       @if (loading()) {
-        <p class="text-sm text-black/50 dark:text-white/50">Cargando…</p>
+        <p class="text-sm text-texto-suave" role="status">Cargando…</p>
       } @else if (pedidos().length === 0) {
-        <p class="text-sm text-black/50 dark:text-white/50">Sin pedidos.</p>
+        <p class="text-sm text-texto-suave">Sin pedidos.</p>
       } @else {
-        <table class="w-full text-sm">
-          <thead class="text-left text-black/50 dark:text-white/50">
-            <tr class="border-b border-black/10 dark:border-white/10">
+        <table class="ek-tabla">
+          <thead class="text-left text-texto-suave">
+            <tr class="border-b border-borde">
               <th class="py-2">Folio</th><th>Cliente</th><th>Fecha</th><th>Total</th><th>Estado</th>
             </tr>
           </thead>
           <tbody>
             @for (p of pedidos(); track p.id) {
-              <tr class="border-b border-black/5 dark:border-white/10">
+              <tr class="border-b border-borde">
                 <td class="py-2.5 font-mono text-xs">{{ p.folio || (p.id.slice(0, 8)) }}</td>
-                <td class="font-semibold">{{ p.cliente?.nombre || '—' }}<br /><span class="text-xs font-normal text-black/50 dark:text-white/50">{{ p.cliente?.correo }}</span></td>
-                <td class="text-black/60 dark:text-white/60">{{ p.creadoEn | date: 'short' }}</td>
+                <td class="font-semibold">{{ p.cliente?.nombre || '—' }}<br /><span class="text-xs font-normal text-texto-suave">{{ p.cliente?.correo }}</span></td>
+                <td class="text-texto-suave">{{ p.creadoEn | date: 'short' }}</td>
                 <td class="font-mono font-semibold">{{ p.total | money }}</td>
                 <td>
                   <select [ngModel]="p.estado" (ngModelChange)="cambiarEstado(p, $event)"
@@ -58,7 +58,7 @@ const DEFAULT_META: Paginated<PedidoAdmin>['meta'] = {
         <!-- Paginator -->
         @if (meta().pages > 1) {
           <div class="mt-3 flex items-center justify-between text-sm">
-            <span class="text-black/50 dark:text-white/50">{{ meta().total }} pedidos · página {{ meta().page }} de {{ meta().pages }}</span>
+            <span class="text-texto-suave">{{ meta().total }} pedidos · página {{ meta().page }} de {{ meta().pages }}</span>
             <div class="flex gap-2">
               <button class="btn-outline py-1 text-xs" [disabled]="meta().page <= 1" (click)="goToPage(meta().page - 1)">‹ Anterior</button>
               <button class="btn-outline py-1 text-xs" [disabled]="meta().page >= meta().pages" (click)="goToPage(meta().page + 1)">Siguiente ›</button>

@@ -3,6 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AdminService, CuponAdmin } from '@core/admin.service';
 import { MoneyPipe } from '@shared/money.pipe';
+import { DeleteButtonComponent } from '@shared/delete-button.component';
 
 interface CuponForm {
   codigo: string;
@@ -17,23 +18,23 @@ const VACIO: CuponForm = { codigo: '', tipo: 'PORCENTAJE', valor: null, compraMi
 
 @Component({
   selector: 'ek-admin-cupones',
-  imports: [FormsModule, MoneyPipe, DatePipe],
+  imports: [FormsModule, MoneyPipe, DatePipe, DeleteButtonComponent],
   template: `
     <div class="flex items-center justify-between">
-      <h2 class="text-xl font-bold">Cupones</h2>
+      <h2 class="ek-panel-titulo">Cupones</h2>
       <button type="button" class="btn-primary text-sm" (click)="mostrarForm.set(!mostrarForm())">{{ mostrarForm() ? 'Cancelar' : 'Nuevo cupón' }}</button>
     </div>
 
     @if (mostrarForm()) {
       <form (ngSubmit)="crear()" class="card mt-4 grid gap-3 sm:grid-cols-2">
-        <input [(ngModel)]="form.codigo" name="codigo" placeholder="CÓDIGO" required class="ek-input uppercase" />
-        <select [(ngModel)]="form.tipo" name="tipo" class="ek-input">
+        <input aria-label="CÓDIGO" [(ngModel)]="form.codigo" name="codigo" placeholder="CÓDIGO" required class="ek-input uppercase" />
+        <select aria-label="Tipo" [(ngModel)]="form.tipo" name="tipo" class="ek-input">
           <option value="PORCENTAJE">Porcentaje (%)</option>
           <option value="MONTO_FIJO">Monto fijo ($)</option>
           <option value="ENVIO_GRATIS">Envío gratis</option>
         </select>
-        <input [(ngModel)]="form.valor" name="valor" type="number" step="0.01" placeholder="Valor (% o $)" required class="ek-input" />
-        <input [(ngModel)]="form.compraMinima" name="compraMinima" type="number" step="0.01" placeholder="Compra mínima" class="ek-input" />
+        <input aria-label="Valor (% o $)" [(ngModel)]="form.valor" name="valor" type="number" step="0.01" placeholder="Valor (% o $)" required class="ek-input" />
+        <input aria-label="Compra mínima" [(ngModel)]="form.compraMinima" name="compraMinima" type="number" step="0.01" placeholder="Compra mínima" class="ek-input" />
         <label class="text-sm">Inicio<input [(ngModel)]="form.fechaInicio" name="fi" type="date" required class="ek-input mt-1 w-full" /></label>
         <label class="text-sm">Fin<input [(ngModel)]="form.fechaFin" name="ff" type="date" required class="ek-input mt-1 w-full" /></label>
         @if (error()) { <p class="text-sm text-peligro sm:col-span-2">{{ error() }}</p> }
@@ -43,24 +44,24 @@ const VACIO: CuponForm = { codigo: '', tipo: 'PORCENTAJE', valor: null, compraMi
 
     <div class="card mt-4 overflow-x-auto">
       @if (loading()) {
-        <p class="text-sm text-black/50 dark:text-white/50">Cargando…</p>
+        <p class="text-sm text-texto-suave" role="status">Cargando…</p>
       } @else if (cupones().length === 0) {
-        <p class="text-sm text-black/50 dark:text-white/50">Sin cupones.</p>
+        <p class="text-sm text-texto-suave">Sin cupones.</p>
       } @else {
-        <table class="w-full text-sm">
-          <thead class="text-left text-black/50 dark:text-white/50">
-            <tr class="border-b border-black/10 dark:border-white/10"><th class="py-2">Código</th><th>Tipo</th><th>Valor</th><th>Vigencia</th><th>Usos</th><th>Estado</th><th></th></tr>
+        <table class="ek-tabla">
+          <thead class="text-left text-texto-suave">
+            <tr class="border-b border-borde"><th class="py-2">Código</th><th>Tipo</th><th>Valor</th><th>Vigencia</th><th>Usos</th><th>Estado</th><th></th></tr>
           </thead>
           <tbody>
             @for (c of cupones(); track c.id) {
-              <tr class="border-b border-black/5 dark:border-white/10">
+              <tr class="border-b border-borde">
                 <td class="py-2.5 font-mono font-bold">{{ c.codigo }}</td>
-                <td class="text-black/60 dark:text-white/60">{{ c.tipo }}</td>
+                <td class="text-texto-suave">{{ c.tipo }}</td>
                 <td>{{ c.tipo === 'PORCENTAJE' ? c.valor + '%' : (c.valor | money) }}</td>
-                <td class="text-xs text-black/60 dark:text-white/60">{{ c.fechaInicio | date: 'dd/MM/yy' }} – {{ c.fechaFin | date: 'dd/MM/yy' }}</td>
+                <td class="text-xs text-texto-suave">{{ c.fechaInicio | date: 'dd/MM/yy' }} – {{ c.fechaFin | date: 'dd/MM/yy' }}</td>
                 <td>{{ c.usos }}</td>
-                <td><span class="rounded-full bg-black/10 px-2 py-0.5 text-xs font-semibold dark:bg-white/10">{{ c.estado }}</span></td>
-                <td class="text-right"><button type="button" class="text-peligro hover:opacity-70" (click)="eliminar(c)">✕</button></td>
+                <td><span class="rounded-full bg-superficie-2 px-2 py-0.5 text-xs font-semibold">{{ c.estado }}</span></td>
+                <td class="text-right"><ek-delete-btn [etiqueta]="'el cupón ' + c.codigo" (confirmar)="eliminar(c)" /></td>
               </tr>
             }
           </tbody>

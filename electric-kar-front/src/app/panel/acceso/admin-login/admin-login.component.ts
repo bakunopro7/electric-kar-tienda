@@ -17,21 +17,21 @@ import { IconComponent } from '@shared/icon.component';
             <ek-icon name="bolt" class="h-6 w-6" />
           </span>
           <div>
-            <div class="font-display text-lg font-bold">electrick<span class="text-azul-700 dark:text-azul-500">-Kar</span></div>
-            <small class="text-xs text-black/50 dark:text-white/50">Panel de administración</small>
+            <div class="font-display text-lg font-bold">electrick<span class="text-marca">-Kar</span></div>
+            <small class="text-xs text-texto-suave">Panel de administración</small>
           </div>
         </div>
 
         <form (ngSubmit)="submit()" class="space-y-3">
           <div>
             <label class="text-sm font-semibold">Correo</label>
-            <input [(ngModel)]="correo" name="correo" type="email" required class="ek-input mt-1 w-full" placeholder="admin@electrick-kar.mx" />
+            <input aria-label="admin@electrick-kar.mx" [(ngModel)]="correo" name="correo" type="email" required class="ek-input mt-1 w-full" placeholder="admin@electrick-kar.mx" />
           </div>
           <div>
             <label class="text-sm font-semibold">Contraseña</label>
             <div class="relative mt-1">
-              <input [(ngModel)]="password" name="password" [type]="showPass() ? 'text' : 'password'" required class="ek-input w-full pr-10" />
-              <button type="button" (click)="showPass.set(!showPass())" class="absolute right-3 top-1/2 -translate-y-1/2 text-black/40 dark:text-white/40" [attr.aria-label]="showPass() ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+              <input aria-label="Password" [(ngModel)]="password" name="password" [type]="showPass() ? 'text' : 'password'" required class="ek-input w-full pr-10" />
+              <button type="button" (click)="showPass.set(!showPass())" class="absolute right-3 top-1/2 -translate-y-1/2 text-texto-tenue" [attr.aria-label]="showPass() ? 'Ocultar contraseña' : 'Mostrar contraseña'">
                 <ek-icon [name]="showPass() ? 'eye-off' : 'eye'" class="h-5 w-5" />
               </button>
             </div>

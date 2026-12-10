@@ -2,23 +2,24 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AdminAuthService } from '@core/admin-auth.service';
 import { AdminService, IntegracionAdmin, MetodoPagoAdmin } from '@core/admin.service';
+import { DeleteButtonComponent } from '@shared/delete-button.component';
 
 @Component({
   selector: 'ek-admin-integraciones',
-  imports: [FormsModule],
+  imports: [FormsModule, DeleteButtonComponent],
   template: `
-    <h2 class="text-xl font-bold">Integraciones</h2>
-    <p class="mt-1 text-sm text-black/60 dark:text-white/60">Pasarelas de pago, PAC de timbrado y paqueterías.</p>
+    <h2 class="ek-panel-titulo">Integraciones</h2>
+    <p class="mt-1 text-sm text-texto-suave">Pasarelas de pago, PAC de timbrado y paqueterías.</p>
 
     @if (esSuper()) {
       <form (ngSubmit)="crear()" class="card mt-4 grid gap-3 sm:grid-cols-4">
-        <select [(ngModel)]="form.tipo" name="tipo" class="ek-input">
+        <select aria-label="Tipo" [(ngModel)]="form.tipo" name="tipo" class="ek-input">
           <option value="PASARELA">Pasarela</option>
           <option value="PAC">PAC (timbrado)</option>
           <option value="PAQUETERIA">Paquetería</option>
         </select>
-        <input [(ngModel)]="form.proveedor" name="prov" placeholder="Proveedor (ej. Stripe)" required class="ek-input sm:col-span-2" />
-        <select [(ngModel)]="form.modo" name="modo" class="ek-input">
+        <input aria-label="Proveedor (ej. Stripe)" [(ngModel)]="form.proveedor" name="prov" placeholder="Proveedor (ej. Stripe)" required class="ek-input sm:col-span-2" />
+        <select aria-label="Modo" [(ngModel)]="form.modo" name="modo" class="ek-input">
           <option value="PRUEBAS">Pruebas</option>
           <option value="PRODUCCION">Producción</option>
         </select>
@@ -27,19 +28,19 @@ import { AdminService, IntegracionAdmin, MetodoPagoAdmin } from '@core/admin.ser
     }
 
     <div class="card mt-4 overflow-x-auto">
-      @if (loading()) { <p class="text-sm text-black/50 dark:text-white/50">Cargando…</p> }
-      @else if (integraciones().length === 0) { <p class="text-sm text-black/50 dark:text-white/50">Sin integraciones configuradas.</p> }
+      @if (loading()) { <p class="text-sm text-texto-suave" role="status">Cargando…</p> }
+      @else if (integraciones().length === 0) { <p class="text-sm text-texto-suave">Sin integraciones configuradas.</p> }
       @else {
-        <table class="w-full text-sm">
-          <thead class="text-left text-black/50 dark:text-white/50"><tr class="border-b border-black/10 dark:border-white/10"><th class="py-2">Tipo</th><th>Proveedor</th><th>Modo</th><th>Estado</th><th></th></tr></thead>
+        <table class="ek-tabla">
+          <thead class="text-left text-texto-suave"><tr class="border-b border-borde"><th class="py-2">Tipo</th><th>Proveedor</th><th>Modo</th><th>Estado</th><th></th></tr></thead>
           <tbody>
             @for (i of integraciones(); track i.id) {
-              <tr class="border-b border-black/5 dark:border-white/10">
+              <tr class="border-b border-borde">
                 <td class="py-2.5">{{ i.tipo }}</td>
                 <td class="font-semibold">{{ i.proveedor }}</td>
-                <td><span class="rounded-full bg-black/10 px-2 py-0.5 text-xs dark:bg-white/10">{{ i.modo }}</span></td>
+                <td><span class="rounded-full bg-superficie-2 px-2 py-0.5 text-xs">{{ i.modo }}</span></td>
                 <td>{{ i.estado }}</td>
-                <td class="text-right">@if (esSuper()) { <button type="button" class="text-peligro hover:opacity-70" (click)="eliminar(i)">✕</button> }</td>
+                <td class="text-right">@if (esSuper()) { <ek-delete-btn (confirmar)="eliminar(i)" /> }</td>
               </tr>
             }
           </tbody>
@@ -48,10 +49,10 @@ import { AdminService, IntegracionAdmin, MetodoPagoAdmin } from '@core/admin.ser
     </div>
 
     <!-- Métodos de pago -->
-    <h2 class="mt-8 text-xl font-bold">Métodos de pago</h2>
+    <h2 class="ek-panel-titulo mt-8">Métodos de pago</h2>
     <div class="card mt-3">
       @if (metodos().length === 0) {
-        <p class="text-sm text-black/50 dark:text-white/50">Sin métodos configurados. Añade los básicos:</p>
+        <p class="text-sm text-texto-suave">Sin métodos configurados. Añade los básicos:</p>
         <div class="mt-3 flex flex-wrap gap-2">
           @for (b of base; track b.codigo) {
             <button type="button" class="btn-outline text-sm" (click)="alta(b)">+ {{ b.nombre }}</button>
@@ -60,10 +61,10 @@ import { AdminService, IntegracionAdmin, MetodoPagoAdmin } from '@core/admin.ser
       } @else {
         <div class="space-y-2">
           @for (m of metodos(); track m.id) {
-            <div class="flex items-center justify-between border-b border-black/5 py-2 last:border-0 dark:border-white/10">
-              <div><b class="text-sm">{{ m.nombre }}</b> <span class="font-mono text-xs text-black/40">{{ m.codigo }}</span></div>
+            <div class="flex items-center justify-between border-b border-borde py-2 last:border-0">
+              <div><b class="text-sm">{{ m.nombre }}</b> <span class="font-mono text-xs text-texto-tenue">{{ m.codigo }}</span></div>
               <button type="button" class="rounded-full px-3 py-1 text-xs font-semibold"
-                      [class]="m.activo ? 'bg-exito/15 text-exito' : 'bg-black/10 dark:bg-white/10'"
+                      [class]="m.activo ? 'bg-exito/15 text-exito' : 'bg-superficie-2'"
                       (click)="toggle(m)">{{ m.activo ? 'Activo' : 'Inactivo' }}</button>
             </div>
           }

@@ -115,6 +115,18 @@ La mayoría del tráfico es móvil: diseñar y revisar primero a 375 px.
 - Los e2e dependen de: `a[aria-label="Carrito"] span` (único, en el header), botones con el texto
   "Añadir al carrito", "Salir" y "Pagar". No duplicar ese `aria-label` ni cambiar esos textos.
 
+## Panel de administración
+
+- Navegación agrupada por tarea en `panel/admin-layout.component.ts` (Ventas, Catálogo, Finanzas,
+  Sitio, Seguridad). Al agregar una sección, ponerla en su grupo con un icono propio; el título del
+  encabezado sale de ese mismo arreglo.
+- En móvil la barra lateral es un cajón que se abre con el botón de menú; no ocultarla sin alternativa.
+- Estilos del panel en `styles.css`: `ek-nav` / `ek-nav-activa` (barra lateral), `ek-tabla` (tablas),
+  `ek-panel-titulo` (título de cada vista), `ek-vista` (entrada suave de formularios y avisos).
+- Eliminar siempre con `<ek-delete-btn [etiqueta] (confirmar)>`: pide confirmación en línea.
+- Todo campo necesita nombre accesible: `<label>` visible o `aria-label`. Un `placeholder` no basta.
+- Botones de solo icono: `ek-icon-btn` (44 px) con `aria-label`, e icono de `h-5 w-5` como mínimo.
+
 ## Flujo de trabajo
 
 - Rama de integración: **`develop`**. `main` está muy atrasada; no basarse en ella.
