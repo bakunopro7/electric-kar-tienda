@@ -105,6 +105,28 @@ export interface ActividadAdmin {
   usuario?: { id: string; nombre: string; correo: string };
 }
 
+/** Categorías y marcas comparten forma; solo la categoría tiene descripción. */
+export type TaxonomiaTipo = 'categorias' | 'marcas';
+
+export interface Taxonomia {
+  id: string;
+  nombre: string;
+  slug: string;
+  descripcion?: string | null;
+}
+
+export interface TaxonomiaDto {
+  nombre: string;
+  slug: string;
+  descripcion?: string;
+}
+
+/** Ruta de la API para cada tipo (las categorías viven en `/categories`). */
+const RUTA_TAXONOMIA: Record<TaxonomiaTipo, string> = {
+  categorias: 'categories',
+  marcas: 'marcas',
+};
+
 @Injectable({ providedIn: 'root' })
 export class AdminService {
   private readonly http = inject(HttpClient);
@@ -117,6 +139,20 @@ export class AdminService {
   }
   marcasAll() {
     return this.http.get<Marca[]>(`${this.api}/marcas`, this.ctx);
+  }
+
+  // --- Categorías y marcas (alta, edición y baja) ---------------------------
+  taxonomias(tipo: TaxonomiaTipo) {
+    return this.http.get<Taxonomia[]>(`${this.api}/${RUTA_TAXONOMIA[tipo]}`, this.ctx);
+  }
+  crearTaxonomia(tipo: TaxonomiaTipo, dto: TaxonomiaDto) {
+    return this.http.post<Taxonomia>(`${this.api}/${RUTA_TAXONOMIA[tipo]}`, dto, this.ctx);
+  }
+  actualizarTaxonomia(tipo: TaxonomiaTipo, id: string, dto: TaxonomiaDto) {
+    return this.http.patch<Taxonomia>(`${this.api}/${RUTA_TAXONOMIA[tipo]}/${id}`, dto, this.ctx);
+  }
+  eliminarTaxonomia(tipo: TaxonomiaTipo, id: string) {
+    return this.http.delete<{ deleted: boolean }>(`${this.api}/${RUTA_TAXONOMIA[tipo]}/${id}`, this.ctx);
   }
 
   // --- Subida de imágenes ---------------------------------------------------
