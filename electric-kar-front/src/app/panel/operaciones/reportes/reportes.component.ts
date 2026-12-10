@@ -17,10 +17,10 @@ interface OrderStats {
   imports: [IconComponent, MoneyPipe],
   template: `
     <div class="flex items-center gap-2">
-      <h2 class="text-xl font-bold">Reportes</h2>
+      <h2 class="ek-panel-titulo">Reportes</h2>
       <span class="rounded-full bg-voltaje/20 px-2 py-0.5 text-xs font-semibold text-voltaje-600">demo</span>
     </div>
-    <p class="mt-1 text-sm text-black/60 dark:text-white/60">
+    <p class="mt-1 text-sm text-texto-suave">
       KPIs, pedidos y top clientes con datos reales; los desgloses por categoría y método de pago son de ejemplo.
     </p>
 
@@ -29,8 +29,8 @@ interface OrderStats {
       @for (k of kpis(); track k.label) {
         <div class="card">
           <div class="flex items-center justify-between">
-            <span class="text-sm text-black/50 dark:text-white/50">{{ k.label }}</span>
-            <span class="grid h-9 w-9 place-items-center rounded-ek-md bg-azul-700/10 text-azul-700"><ek-icon [name]="k.icon" class="h-5 w-5" /></span>
+            <span class="text-sm text-texto-suave">{{ k.label }}</span>
+            <span class="grid h-9 w-9 place-items-center rounded-ek-md bg-azul-700/10 text-marca"><ek-icon [name]="k.icon" class="h-5 w-5" /></span>
           </div>
           <div class="mt-2 font-display text-2xl font-bold">{{ k.value }}</div>
         </div>
@@ -40,12 +40,12 @@ interface OrderStats {
     <div class="mt-6 grid gap-6 lg:grid-cols-2">
       <!-- Ventas por mes (vertical bars) -->
       <div class="card">
-        <h3 class="font-bold">Ventas por mes <span class="text-xs font-normal text-black/40">· demo</span></h3>
+        <h3 class="font-bold">Ventas por mes <span class="text-xs font-normal text-texto-tenue">· demo</span></h3>
         <div class="mt-4 flex h-44 items-end justify-between gap-2">
           @for (m of ventasMes; track m.label) {
             <div class="flex flex-1 flex-col items-center gap-2">
               <div class="w-full rounded-t-[6px] bg-azul-700 transition-all" [style.height.%]="(m.valor / maxMes) * 100"></div>
-              <span class="text-xs text-black/50 dark:text-white/50">{{ m.label }}</span>
+              <span class="text-xs text-texto-suave">{{ m.label }}</span>
             </div>
           }
         </div>
@@ -53,11 +53,11 @@ interface OrderStats {
 
       <!-- Métodos de pago (donut) -->
       <div class="card">
-        <h3 class="font-bold">Métodos de pago <span class="text-xs font-normal text-black/40">· demo</span></h3>
+        <h3 class="font-bold">Métodos de pago <span class="text-xs font-normal text-texto-tenue">· demo</span></h3>
         <div class="mt-4 flex items-center gap-6">
           <div class="relative h-36 w-36 shrink-0 rounded-full" [style.background]="donut()">
             <div class="absolute inset-[22%] grid place-items-center rounded-full bg-white text-center dark:bg-navy-800">
-              <span class="text-xs text-black/50 dark:text-white/50">Total<br /><b class="text-base text-black dark:text-white">100%</b></span>
+              <span class="text-xs text-texto-suave">Total<br /><b class="text-base text-black dark:text-white">100%</b></span>
             </div>
           </div>
           <ul class="space-y-2 text-sm">
@@ -73,12 +73,12 @@ interface OrderStats {
 
       <!-- Ventas por categoría (horizontal bars) -->
       <div class="card">
-        <h3 class="font-bold">Ventas por categoría <span class="text-xs font-normal text-black/40">· demo</span></h3>
+        <h3 class="font-bold">Ventas por categoría <span class="text-xs font-normal text-texto-tenue">· demo</span></h3>
         <div class="mt-4 space-y-3">
           @for (c of categorias; track c.label) {
             <div>
               <div class="mb-1 flex justify-between text-sm"><span>{{ c.label }}</span><span class="font-mono">{{ c.valor | money }}</span></div>
-              <div class="h-2.5 overflow-hidden rounded-full bg-black/5 dark:bg-white/10">
+              <div class="h-2.5 overflow-hidden rounded-full bg-superficie-2">
                 <div class="h-full rounded-full transition-all" [style.width.%]="(c.valor / maxCat) * 100" [style.background]="c.color"></div>
               </div>
             </div>
@@ -90,12 +90,12 @@ interface OrderStats {
       <div class="card">
         <h3 class="font-bold">Top clientes</h3>
         @if (topClientes().length === 0) {
-          <p class="mt-3 text-sm text-black/50 dark:text-white/50">Sin datos de clientes.</p>
+          <p class="mt-3 text-sm text-texto-suave">Sin datos de clientes.</p>
         } @else {
           <div class="mt-4 space-y-2">
             @for (c of topClientes(); track c.id; let i = $index) {
               <div class="flex items-center gap-3 text-sm">
-                <span class="grid h-7 w-7 place-items-center rounded-full bg-azul-700/10 text-xs font-bold text-azul-700">{{ i + 1 }}</span>
+                <span class="grid h-7 w-7 place-items-center rounded-full bg-azul-700/10 text-xs font-bold text-marca">{{ i + 1 }}</span>
                 <span class="min-w-0 flex-1 truncate">{{ c.nombre }}</span>
                 <span class="font-mono font-semibold">{{ c.totalGastado | money }}</span>
               </div>

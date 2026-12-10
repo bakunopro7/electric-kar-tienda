@@ -24,33 +24,33 @@ const VACIO: EmitirForm = {
   imports: [FormsModule, MoneyPipe],
   template: `
     <div class="flex items-center justify-between">
-      <h2 class="text-xl font-bold">Facturación (CFDI 4.0)</h2>
+      <h2 class="ek-panel-titulo">Facturación (CFDI 4.0)</h2>
       <button type="button" class="btn-primary text-sm" (click)="mostrarForm.set(!mostrarForm())">{{ mostrarForm() ? 'Cancelar' : 'Emitir CFDI' }}</button>
     </div>
 
     @if (mostrarForm()) {
       <form (ngSubmit)="emitir()" class="card mt-4 grid gap-3 sm:grid-cols-2">
-        <select [(ngModel)]="form.pedidoId" name="pedidoId" required class="ek-input sm:col-span-2" (ngModelChange)="onPedidoChange($event)">
+        <select aria-label="Pedidoid" [(ngModel)]="form.pedidoId" name="pedidoId" required class="ek-input sm:col-span-2" (ngModelChange)="onPedidoChange($event)">
           <option value="">— Selecciona un pedido —</option>
           @for (p of pedidos(); track p.id) {
             <option [value]="p.id">{{ p.folio || p.id.slice(0,8) }} · {{ p.cliente?.nombre }} · {{ p.total | money }}</option>
           }
         </select>
         @if (cargandoFiscales()) {
-          <p class="text-xs text-black/50 dark:text-white/50 sm:col-span-2">Cargando datos fiscales del cliente…</p>
+          <p class="text-xs text-texto-suave sm:col-span-2">Cargando datos fiscales del cliente…</p>
         }
-        <input [(ngModel)]="form.receptorNombre" name="rn" placeholder="Nombre/Razón social receptor" required class="ek-input" />
-        <input [(ngModel)]="form.receptorRfc" name="rfc" placeholder="RFC receptor" required class="ek-input uppercase" />
-        <input [(ngModel)]="form.receptorCp" name="cp" placeholder="C.P. receptor" required class="ek-input" />
-        <input [(ngModel)]="form.receptorRegimen" name="reg" placeholder="Régimen (ej. 612)" required class="ek-input" />
-        <input [(ngModel)]="form.usoCfdi" name="uso" placeholder="Uso CFDI (ej. G03)" required class="ek-input" />
-        <input [(ngModel)]="form.formaPago" name="fp" placeholder="Forma de pago (ej. 03)" required class="ek-input" />
-        <select [(ngModel)]="form.metodoPago" name="mp" class="ek-input">
+        <input aria-label="Nombre/Razón social receptor" [(ngModel)]="form.receptorNombre" name="rn" placeholder="Nombre/Razón social receptor" required class="ek-input" />
+        <input aria-label="RFC receptor" [(ngModel)]="form.receptorRfc" name="rfc" placeholder="RFC receptor" required class="ek-input uppercase" />
+        <input aria-label="C.P. receptor" [(ngModel)]="form.receptorCp" name="cp" placeholder="C.P. receptor" required class="ek-input" />
+        <input aria-label="Régimen (ej. 612)" [(ngModel)]="form.receptorRegimen" name="reg" placeholder="Régimen (ej. 612)" required class="ek-input" />
+        <input aria-label="Uso CFDI (ej. G03)" [(ngModel)]="form.usoCfdi" name="uso" placeholder="Uso CFDI (ej. G03)" required class="ek-input" />
+        <input aria-label="Forma de pago (ej. 03)" [(ngModel)]="form.formaPago" name="fp" placeholder="Forma de pago (ej. 03)" required class="ek-input" />
+        <select aria-label="Mp" [(ngModel)]="form.metodoPago" name="mp" class="ek-input">
           <option value="PUE">PUE — Pago en una exhibición</option>
           <option value="PPD">PPD — Pago en parcialidades/diferido</option>
         </select>
         <label class="flex items-center gap-2 text-sm sm:col-span-2">
-          <input type="checkbox" [(ngModel)]="guardarFiscales" name="gf" />
+          <input aria-label="Gf" type="checkbox" [(ngModel)]="guardarFiscales" name="gf" />
           Guardar estos datos fiscales para el cliente (se reutilizan en próximas facturas)
         </label>
         @if (error()) { <p class="text-sm text-peligro sm:col-span-2">{{ error() }}</p> }
@@ -60,26 +60,26 @@ const VACIO: EmitirForm = {
 
     <div class="card mt-4 overflow-x-auto">
       @if (loading()) {
-        <p class="text-sm text-black/50 dark:text-white/50">Cargando…</p>
+        <p class="text-sm text-texto-suave" role="status">Cargando…</p>
       } @else if (cfdis().length === 0) {
-        <p class="text-sm text-black/50 dark:text-white/50">Sin comprobantes.</p>
+        <p class="text-sm text-texto-suave">Sin comprobantes.</p>
       } @else {
-        <table class="w-full text-sm">
-          <thead class="text-left text-black/50 dark:text-white/50">
-            <tr class="border-b border-black/10 dark:border-white/10"><th class="py-2">Folio / UUID</th><th>Receptor</th><th>Método</th><th>Total</th><th>Estado</th><th></th></tr>
+        <table class="ek-tabla">
+          <thead class="text-left text-texto-suave">
+            <tr class="border-b border-borde"><th class="py-2">Folio / UUID</th><th>Receptor</th><th>Método</th><th>Total</th><th>Estado</th><th></th></tr>
           </thead>
           <tbody>
             @for (c of cfdis(); track c.id) {
-              <tr class="border-b border-black/5 dark:border-white/10">
-                <td class="py-2.5 font-mono text-xs">{{ c.serieFolio || '—' }}<br /><span class="text-black/40">{{ c.uuidFiscal ? (c.uuidFiscal.slice(0,8) + '…') : 'sin timbrar' }}</span></td>
-                <td>{{ c.receptorNombre }}<br /><span class="font-mono text-xs text-black/50 dark:text-white/50">{{ c.receptorRfc }}</span></td>
+              <tr class="border-b border-borde">
+                <td class="py-2.5 font-mono text-xs">{{ c.serieFolio || '—' }}<br /><span class="text-texto-tenue">{{ c.uuidFiscal ? (c.uuidFiscal.slice(0,8) + '…') : 'sin timbrar' }}</span></td>
+                <td>{{ c.receptorNombre }}<br /><span class="font-mono text-xs text-texto-suave">{{ c.receptorRfc }}</span></td>
                 <td>{{ c.metodoPago }}</td>
                 <td class="font-mono font-semibold">{{ c.total | money }}</td>
                 <td><span class="rounded-full px-2 py-0.5 text-xs font-semibold"
-                          [class]="c.estado === 'TIMBRADA' ? 'bg-exito/15 text-exito' : c.estado === 'CANCELADA' ? 'bg-peligro/15 text-peligro' : 'bg-black/10 dark:bg-white/10'">{{ c.estado }}</span></td>
+                          [class]="c.estado === 'TIMBRADA' ? 'bg-exito/15 text-exito' : c.estado === 'CANCELADA' ? 'bg-peligro/15 text-peligro' : 'bg-superficie-2'">{{ c.estado }}</span></td>
                 <td class="whitespace-nowrap text-right">
                   @if (c.estado === 'POR_TIMBRAR') {
-                    <button type="button" class="text-azul-700 hover:underline" [disabled]="busy() === c.id" (click)="timbrar(c)">Timbrar</button>
+                    <button type="button" class="text-marca hover:underline" [disabled]="busy() === c.id" (click)="timbrar(c)">Timbrar</button>
                   } @else if (c.estado === 'TIMBRADA') {
                     <button type="button" class="text-peligro hover:underline" [disabled]="busy() === c.id" (click)="abrirCancelacion(c)">Cancelar</button>
                   }
@@ -93,28 +93,28 @@ const VACIO: EmitirForm = {
 
     <!-- ===== MODAL CANCELACIÓN ===== -->
     @if (cancelTarget(); as c) {
-      <div class="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" (click)="cancelTarget.set(null)">
-        <div class="w-full max-w-md rounded-ek-lg bg-white p-6 shadow-2xl dark:bg-navy-800" (click)="$event.stopPropagation()">
-          <h3 class="text-lg font-bold">Cancelar CFDI</h3>
-          <p class="mt-1 text-sm text-black/60 dark:text-white/60">
+      <div class="fixed inset-0 z-50 grid place-items-center bg-navy-950/70 p-4" (click)="cancelTarget.set(null)" (keydown.escape)="cancelTarget.set(null)">
+        <div class="ek-vista w-full max-w-md rounded-ek-lg bg-superficie p-6 shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="ek-cancelar-titulo" (click)="$event.stopPropagation()">
+          <h3 id="ek-cancelar-titulo" class="text-lg font-bold">Cancelar CFDI</h3>
+          <p class="mt-1 text-sm text-texto-suave">
             {{ c.serieFolio || 'Comprobante' }} · {{ c.receptorNombre }}
           </p>
 
-          <label class="mt-4 block text-sm font-semibold">Motivo de cancelación (SAT)</label>
-          <select [(ngModel)]="motivoSel" class="ek-input mt-1 w-full">
+          <label for="ek-motivo" class="mt-4 block text-sm font-semibold">Motivo de cancelación (SAT)</label>
+          <select id="ek-motivo" [(ngModel)]="motivoSel" class="ek-input mt-1 w-full">
             @for (m of motivos; track m.value) {
               <option [value]="m.value">{{ m.label }}</option>
             }
           </select>
 
           @if (motivoSel === 'M01') {
-            <label class="mt-3 block text-sm font-semibold">Folio fiscal que sustituye (UUID)</label>
-            <input [(ngModel)]="uuidSust" class="ek-input mt-1 w-full font-mono text-sm" placeholder="UUID del CFDI que lo sustituye" />
-            <p class="mt-1 text-xs text-black/50 dark:text-white/50">Requerido para el motivo 01 (con relación).</p>
+            <label for="ek-uuid-sust" class="mt-3 block text-sm font-semibold">Folio fiscal que sustituye (UUID)</label>
+            <input id="ek-uuid-sust" [(ngModel)]="uuidSust" class="ek-input mt-1 w-full font-mono text-sm" placeholder="UUID del CFDI que lo sustituye" />
+            <p class="mt-1 text-xs text-texto-suave">Requerido para el motivo 01 (con relación).</p>
           }
 
           @if (cancelError()) {
-            <p class="mt-3 text-sm text-peligro">{{ cancelError() }}</p>
+            <p class="mt-3 text-sm text-peligro" role="alert">{{ cancelError() }}</p>
           }
 
           <div class="mt-5 flex justify-end gap-2">

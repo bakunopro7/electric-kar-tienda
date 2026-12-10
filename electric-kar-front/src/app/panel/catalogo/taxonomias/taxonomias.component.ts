@@ -51,7 +51,7 @@ const VACIO: Form = { nombre: '', slug: '', descripcion: '' };
   template: `
     <div class="flex items-center justify-between gap-3">
       <div>
-        <h2 class="text-xl font-bold">{{ t.titulo }}</h2>
+        <h2 class="ek-panel-titulo">{{ t.titulo }}</h2>
         <p class="text-sm text-texto-suave">{{ items().length }} en total</p>
       </div>
       @if (!formAbierto()) {
@@ -62,7 +62,7 @@ const VACIO: Form = { nombre: '', slug: '', descripcion: '' };
     </div>
 
     @if (formAbierto()) {
-      <form (ngSubmit)="guardar()" class="card mt-4 grid gap-3 sm:grid-cols-2">
+      <form (ngSubmit)="guardar()" class="ek-vista card mt-4 grid gap-3 sm:grid-cols-2">
         <h3 class="font-display font-bold sm:col-span-2">{{ editandoId() ? 'Editar ' + t.singular : t.nuevo }}</h3>
         <label class="text-sm font-medium">Nombre
           <input [ngModel]="form.nombre" (ngModelChange)="cambiarNombre($event)" name="nombre" required
@@ -75,7 +75,7 @@ const VACIO: Form = { nombre: '', slug: '', descripcion: '' };
         </label>
         @if (esCategoria) {
           <label class="text-sm font-medium sm:col-span-2">Descripción (opcional)
-            <textarea [(ngModel)]="form.descripcion" name="descripcion" rows="2" maxlength="500" class="ek-input mt-1 w-full"></textarea>
+            <textarea aria-label="Descripcion" [(ngModel)]="form.descripcion" name="descripcion" rows="2" maxlength="500" class="ek-input mt-1 w-full"></textarea>
           </label>
         }
         @if (error()) {
@@ -92,19 +92,19 @@ const VACIO: Form = { nombre: '', slug: '', descripcion: '' };
 
     <div class="card mt-4 overflow-x-auto">
       @if (cargando()) {
-        <p class="text-sm text-texto-suave">Cargando…</p>
+        <p class="text-sm text-texto-suave" role="status">Cargando…</p>
       } @else if (errorCarga()) {
         <p class="text-sm text-peligro" role="alert">No se pudieron cargar los datos. <button type="button" class="underline" (click)="cargar()">Reintentar</button></p>
       } @else if (items().length === 0) {
         <p class="text-sm text-texto-suave">{{ t.vacio }}</p>
       } @else {
-        <table class="w-full text-sm">
+        <table class="ek-tabla">
           <thead class="text-left text-texto-suave">
             <tr class="border-b border-borde">
               <th class="py-2 font-medium">Nombre</th>
               <th class="font-medium">Slug</th>
               @if (esCategoria) { <th class="hidden font-medium md:table-cell">Descripción</th> }
-              <th class="w-24"></th>
+              <th class="w-28"><span class="sr-only">Acciones</span></th>
             </tr>
           </thead>
           <tbody>
@@ -124,12 +124,12 @@ const VACIO: Form = { nombre: '', slug: '', descripcion: '' };
                   <td class="py-2.5 font-semibold">{{ item.nombre }}</td>
                   <td class="ek-num text-texto-suave">{{ item.slug }}</td>
                   @if (esCategoria) { <td class="hidden max-w-xs truncate text-texto-suave md:table-cell">{{ item.descripcion || '—' }}</td> }
-                  <td class="text-right">
-                    <button type="button" class="ek-icon-btn inline-grid h-9 w-9" [attr.aria-label]="'Editar ' + item.nombre" (click)="editar(item)">
-                      <ek-icon name="doc" class="h-4 w-4" />
+                  <td class="whitespace-nowrap text-right">
+                    <button type="button" class="ek-icon-btn inline-grid hover:text-marca" [attr.aria-label]="'Editar ' + item.nombre" (click)="editar(item)">
+                      <ek-icon name="pencil" class="h-5 w-5" />
                     </button>
-                    <button type="button" class="ek-icon-btn inline-grid h-9 w-9 hover:text-peligro" [attr.aria-label]="'Eliminar ' + item.nombre" (click)="porEliminar.set(item.id)">
-                      <ek-icon name="trash" class="h-4 w-4" />
+                    <button type="button" class="ek-icon-btn inline-grid hover:bg-peligro/10 hover:text-peligro" [attr.aria-label]="'Eliminar ' + item.nombre" (click)="porEliminar.set(item.id)">
+                      <ek-icon name="trash" class="h-5 w-5" />
                     </button>
                   </td>
                 }

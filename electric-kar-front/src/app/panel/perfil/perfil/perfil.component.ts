@@ -1,27 +1,29 @@
 import { Component, computed, inject } from '@angular/core';
 import { AdminAuthService, Rol } from '@core/admin-auth.service';
+import { IconComponent } from '@shared/icon.component';
 
 @Component({
   selector: 'ek-admin-perfil',
+  imports: [IconComponent],
   template: `
-    <h2 class="text-xl font-bold">Mi perfil</h2>
+    <h2 class="ek-panel-titulo">Mi perfil</h2>
 
     @if (auth.usuario(); as u) {
       <div class="mt-4 grid gap-4 lg:grid-cols-2">
         <div class="card">
           <h3 class="font-bold">Datos de la cuenta</h3>
           <dl class="mt-3 space-y-2 text-sm">
-            <div class="flex justify-between"><dt class="text-black/50 dark:text-white/50">Nombre</dt><dd class="font-semibold">{{ u.nombre }}</dd></div>
-            <div class="flex justify-between"><dt class="text-black/50 dark:text-white/50">Correo</dt><dd>{{ u.correo }}</dd></div>
-            <div class="flex justify-between"><dt class="text-black/50 dark:text-white/50">Rol</dt><dd><span class="rounded-full bg-azul-700/10 px-2 py-0.5 text-xs font-bold text-azul-700">{{ rolLabel() }}</span></dd></div>
+            <div class="flex justify-between"><dt class="text-texto-suave">Nombre</dt><dd class="font-semibold">{{ u.nombre }}</dd></div>
+            <div class="flex justify-between"><dt class="text-texto-suave">Correo</dt><dd>{{ u.correo }}</dd></div>
+            <div class="flex justify-between"><dt class="text-texto-suave">Rol</dt><dd><span class="rounded-full bg-azul-700/10 px-2 py-0.5 text-xs font-bold text-marca">{{ rolLabel() }}</span></dd></div>
           </dl>
         </div>
 
         <div class="card">
           <h3 class="font-bold">Permisos de tu rol</h3>
-          <ul class="mt-3 space-y-1.5 text-sm text-black/70 dark:text-white/70">
+          <ul class="mt-3 space-y-1.5 text-sm text-texto-suave">
             @for (p of permisos(); track p) {
-              <li class="flex items-center gap-2"><span class="text-exito">✓</span> {{ p }}</li>
+              <li class="flex items-center gap-2"><ek-icon name="check" class="h-4 w-4 shrink-0 text-exito" /> {{ p }}</li>
             }
           </ul>
         </div>

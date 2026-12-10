@@ -16,15 +16,15 @@ interface OrderStats {
   selector: 'ek-admin-dashboard',
   imports: [IconComponent, MoneyPipe, SlicePipe],
   template: `
-    <h2 class="text-xl font-bold">Resumen</h2>
+    <h2 class="ek-panel-titulo">Resumen</h2>
 
     <!-- KPIs -->
     <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       @for (k of kpis(); track k.label) {
         <div class="card">
           <div class="flex items-center justify-between">
-            <span class="text-sm text-black/50 dark:text-white/50">{{ k.label }}</span>
-            <span class="grid h-9 w-9 place-items-center rounded-ek-md bg-azul-700/10 text-azul-700"><ek-icon [name]="k.icon" class="h-5 w-5" /></span>
+            <span class="text-sm text-texto-suave">{{ k.label }}</span>
+            <span class="grid h-9 w-9 place-items-center rounded-ek-md bg-azul-700/10 text-marca"><ek-icon [name]="k.icon" class="h-5 w-5" /></span>
           </div>
           <div class="mt-2 font-display text-2xl font-bold">{{ k.value }}</div>
         </div>
@@ -36,16 +36,16 @@ interface OrderStats {
       <div class="card lg:col-span-2">
         <h3 class="font-bold">Pedidos recientes</h3>
         @if (recentOrders().length === 0) {
-          <p class="mt-3 text-sm text-black/50 dark:text-white/50">Sin pedidos (o sin acceso a esta sección).</p>
+          <p class="mt-3 text-sm text-texto-suave">Sin pedidos (o sin acceso a esta sección).</p>
         } @else {
           <div class="mt-3 divide-y divide-black/5 dark:divide-white/10">
             @for (p of recentOrders(); track p.id) {
               <div class="flex items-center justify-between py-2.5 text-sm">
                 <div>
                   <span class="font-mono">{{ p.folio || (p.id | slice: 0 : 8) }}</span>
-                  <span class="ml-2 text-black/50 dark:text-white/50">{{ p.cliente?.nombre || '—' }}</span>
+                  <span class="ml-2 text-texto-suave">{{ p.cliente?.nombre || '—' }}</span>
                 </div>
-                <span class="rounded-full bg-black/5 px-2 py-0.5 text-xs font-semibold dark:bg-white/10">{{ p.estado }}</span>
+                <span class="rounded-full bg-superficie-2 px-2 py-0.5 text-xs font-semibold">{{ p.estado }}</span>
                 <span class="font-mono font-semibold">{{ p.total | money }}</span>
               </div>
             }
@@ -57,7 +57,7 @@ interface OrderStats {
       <div class="card">
         <h3 class="font-bold">Bajo inventario</h3>
         @if (bajoStock().length === 0) {
-          <p class="mt-3 text-sm text-black/50 dark:text-white/50">Todo en orden 👍</p>
+          <p class="mt-3 text-sm text-texto-suave">Todo en orden 👍</p>
         } @else {
           <div class="mt-3 space-y-2">
             @for (p of bajoStock(); track p.id) {

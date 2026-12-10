@@ -4,6 +4,8 @@ import { AdminAuthService } from '@core/admin-auth.service';
 import { AdminService } from '@core/admin.service';
 import { Categoria, Marca, Producto } from '@core/models';
 import { MoneyPipe } from '@shared/money.pipe';
+import { DeleteButtonComponent } from '@shared/delete-button.component';
+import { IconComponent } from '@shared/icon.component';
 
 interface ProductoForm {
   nombre: string;
@@ -24,10 +26,10 @@ const VACIO: ProductoForm = {
 
 @Component({
   selector: 'ek-admin-productos',
-  imports: [FormsModule, MoneyPipe],
+  imports: [FormsModule, MoneyPipe, DeleteButtonComponent, IconComponent],
   template: `
     <div class="flex items-center justify-between gap-3">
-      <h2 class="text-xl font-bold">Productos</h2>
+      <h2 class="ek-panel-titulo">Productos</h2>
       @if (puedeEscribir()) {
         <button type="button" class="btn-primary text-sm" (click)="nuevo()">Nuevo producto</button>
       }
@@ -35,38 +37,39 @@ const VACIO: ProductoForm = {
 
     @if (mostrarForm()) {
       <form (ngSubmit)="guardar()" class="card mt-4 grid gap-3 sm:grid-cols-2">
-        <input [(ngModel)]="form.nombre" name="nombre" placeholder="Nombre" required class="ek-input" />
-        <input [(ngModel)]="form.sku" name="sku" placeholder="SKU" required class="ek-input" />
-        <input [(ngModel)]="form.precio" name="precio" type="number" step="0.01" placeholder="Precio" required class="ek-input" />
-        <input [(ngModel)]="form.existencias" name="existencias" type="number" placeholder="Existencias" class="ek-input" />
-        <select [(ngModel)]="form.categoriaId" name="categoriaId" class="ek-input">
+        <input aria-label="Nombre" [(ngModel)]="form.nombre" name="nombre" placeholder="Nombre" required class="ek-input" />
+        <input aria-label="SKU" [(ngModel)]="form.sku" name="sku" placeholder="SKU" required class="ek-input" />
+        <input aria-label="Precio" [(ngModel)]="form.precio" name="precio" type="number" step="0.01" placeholder="Precio" required class="ek-input" />
+        <input aria-label="Existencias" [(ngModel)]="form.existencias" name="existencias" type="number" placeholder="Existencias" class="ek-input" />
+        <select aria-label="Categoriaid" [(ngModel)]="form.categoriaId" name="categoriaId" class="ek-input">
           <option value="">— Categoría —</option>
           @for (c of categorias(); track c.id) { <option [value]="c.id">{{ c.nombre }}</option> }
         </select>
-        <select [(ngModel)]="form.marcaId" name="marcaId" class="ek-input">
+        <select aria-label="Marcaid" [(ngModel)]="form.marcaId" name="marcaId" class="ek-input">
           <option value="">— Marca —</option>
           @for (m of marcas(); track m.id) { <option [value]="m.id">{{ m.nombre }}</option> }
         </select>
-        <select [(ngModel)]="form.estado" name="estado" class="ek-input">
+        <select aria-label="Estado" [(ngModel)]="form.estado" name="estado" class="ek-input">
           <option value="BORRADOR">Borrador</option>
           <option value="PUBLICADO">Publicado</option>
           <option value="PROGRAMADO">Programado</option>
         </select>
-        <input [(ngModel)]="form.descripcion" name="descripcion" placeholder="Descripción" class="ek-input sm:col-span-2" />
+        <input aria-label="Descripción" [(ngModel)]="form.descripcion" name="descripcion" placeholder="Descripción" class="ek-input sm:col-span-2" />
 
         <!-- Imágenes -->
         <div class="sm:col-span-2">
           <label class="text-sm font-semibold">Imágenes</label>
           <div class="mt-2 flex flex-wrap items-center gap-3">
             @for (img of form.imagenes; track img; let i = $index) {
-              <div class="relative h-20 w-20 overflow-hidden rounded-ek-sm border border-black/10 dark:border-white/10">
+              <div class="relative h-20 w-20 overflow-hidden rounded-ek-sm border border-borde">
                 <img [src]="img" alt="" class="h-full w-full object-cover" />
-                <button type="button" (click)="quitarImagen(i)"
-                        class="absolute right-0.5 top-0.5 grid h-5 w-5 place-items-center rounded-full bg-peligro text-xs text-white">✕</button>
+                <button type="button" (click)="quitarImagen(i)" [attr.aria-label]="'Quitar imagen ' + (i + 1)"
+                        class="absolute right-0.5 top-0.5 grid h-7 w-7 place-items-center rounded-full bg-peligro text-white transition-transform hover:scale-110"><ek-icon name="x" class="h-4 w-4" /></button>
               </div>
             }
-            <label class="grid h-20 w-20 cursor-pointer place-items-center rounded-ek-sm border-2 border-dashed border-black/20 text-2xl text-black/40 hover:border-azul-500 dark:border-white/20 dark:text-white/40">
-              {{ subiendo() ? '…' : '+' }}
+            <label class="grid h-20 w-20 cursor-pointer place-items-center rounded-ek-sm border-2 border-dashed border-borde text-texto-suave hover:border-azul-500 hover:text-marca">
+              @if (subiendo()) { <span class="text-sm">Subiendo…</span> } @else { <ek-icon name="plus" class="h-6 w-6" /> }
+              <span class="sr-only">Agregar imagen</span>
               <input type="file" accept="image/*" class="hidden" (change)="onFile($event)" [disabled]="subiendo()" />
             </label>
           </div>
@@ -81,34 +84,34 @@ const VACIO: ProductoForm = {
     }
 
     <div class="mt-4">
-      <input [(ngModel)]="search" (keyup.enter)="buscar()" placeholder="Buscar por nombre o SKU…" class="ek-input w-full max-w-sm" />
+      <input aria-label="Buscar por nombre o SKU…" [(ngModel)]="search" (keyup.enter)="buscar()" placeholder="Buscar por nombre o SKU…" class="ek-input w-full max-w-sm" />
     </div>
 
     <div class="card mt-3 overflow-x-auto">
       @if (loading()) {
-        <p class="text-sm text-black/50 dark:text-white/50">Cargando…</p>
+        <p class="text-sm text-texto-suave" role="status">Cargando…</p>
       } @else if (productos().length === 0) {
-        <p class="text-sm text-black/50 dark:text-white/50">Sin productos.</p>
+        <p class="text-sm text-texto-suave">Sin productos.</p>
       } @else {
-        <table class="w-full text-sm">
-          <thead class="text-left text-black/50 dark:text-white/50">
-            <tr class="border-b border-black/10 dark:border-white/10">
+        <table class="ek-tabla">
+          <thead class="text-left text-texto-suave">
+            <tr class="border-b border-borde">
               <th class="py-2">Producto</th><th>SKU</th><th>Categoría</th><th>Precio</th><th>Stock</th><th>Estado</th><th></th>
             </tr>
           </thead>
           <tbody>
             @for (p of productos(); track p.id) {
-              <tr class="border-b border-black/5 dark:border-white/10">
+              <tr class="border-b border-borde">
                 <td class="py-2.5 font-semibold">{{ p.nombre }}</td>
                 <td class="font-mono text-xs">{{ p.sku }}</td>
-                <td class="text-black/60 dark:text-white/60">{{ p.categoria?.nombre || '—' }}</td>
+                <td class="text-texto-suave">{{ p.categoria?.nombre || '—' }}</td>
                 <td class="font-mono">{{ p.precio | money }}</td>
                 <td><span [class.text-peligro]="p.existencias <= 5">{{ p.existencias }}</span></td>
-                <td><span class="rounded-full px-2 py-0.5 text-xs font-semibold" [class]="p.estado === 'PUBLICADO' ? 'bg-exito/15 text-exito' : 'bg-black/10 dark:bg-white/10'">{{ p.estado }}</span></td>
+                <td><span class="rounded-full px-2 py-0.5 text-xs font-semibold" [class]="p.estado === 'PUBLICADO' ? 'bg-exito/15 text-exito' : 'bg-superficie-2'">{{ p.estado }}</span></td>
                 <td class="whitespace-nowrap text-right">
                   @if (puedeEscribir()) {
-                    <button type="button" class="text-azul-700 hover:underline" (click)="editar(p)">Editar</button>
-                    <button type="button" class="ml-3 text-peligro hover:opacity-70" (click)="eliminar(p)">✕</button>
+                    <button type="button" class="ek-icon-btn inline-grid hover:text-marca" [attr.aria-label]="'Editar ' + p.nombre" (click)="editar(p)"><ek-icon name="pencil" class="h-5 w-5" /></button>
+                    <ek-delete-btn [etiqueta]="p.nombre" (confirmar)="eliminar(p)" />
                   }
                 </td>
               </tr>

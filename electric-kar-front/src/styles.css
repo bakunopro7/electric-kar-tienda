@@ -30,8 +30,9 @@
   --color-voltaje-600: #f5b81a;
 
   /* Estados */
-  --color-exito: #16a36a;
-  --color-peligro: #e23b4e;
+  /* Oscurecidos para cumplir contraste 4.5:1 como texto sobre fondo claro */
+  --color-exito: #0f7a4e;
+  --color-peligro: #d1293d;
 
   /* Tipografías */
   --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
@@ -236,6 +237,61 @@
     bottom: var(--ek-tabbar);
   }
 
+  /* ---- Panel de administración ---- */
+  .ek-panel-titulo {
+    @apply font-display text-2xl font-bold;
+  }
+  /* Tabla de datos: filas con aire, encabezado discreto y hover de fila. */
+  .ek-tabla {
+    @apply w-full text-sm;
+  }
+  .ek-tabla th {
+    @apply whitespace-nowrap px-3 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-texto-suave;
+  }
+  .ek-tabla td {
+    @apply px-3 py-3;
+  }
+  .ek-tabla th:first-child,
+  .ek-tabla td:first-child {
+    @apply pl-1;
+  }
+  .ek-tabla th:last-child,
+  .ek-tabla td:last-child {
+    @apply pr-1;
+  }
+  .ek-tabla tbody tr {
+    @apply transition-colors;
+  }
+  .ek-tabla tbody tr:hover {
+    @apply bg-superficie-2/60;
+  }
+  /* Enlace de la barra lateral del panel */
+  .ek-nav {
+    @apply relative flex min-h-11 items-center gap-3 rounded-ek-md px-3 text-sm font-medium text-white/75 transition-all duration-200;
+  }
+  .ek-nav:hover {
+    @apply translate-x-0.5 bg-white/10 text-white;
+  }
+  .ek-nav ek-icon {
+    @apply h-[22px] w-[22px] shrink-0 text-white/60 transition-colors duration-200;
+  }
+  .ek-nav:hover ek-icon {
+    @apply text-voltaje;
+  }
+  .ek-nav-activa,
+  .ek-nav-activa:hover {
+    @apply translate-x-0 bg-azul-700 font-semibold text-white shadow-lg shadow-azul-700/30;
+  }
+  .ek-nav-activa ek-icon,
+  .ek-nav-activa:hover ek-icon {
+    @apply text-voltaje;
+  }
+  /* Marca amarilla a la izquierda de la sección actual */
+  .ek-nav-activa::before {
+    content: '';
+    @apply absolute -left-3 top-2 bottom-2 w-1 rounded-r bg-voltaje;
+  }
+
   .ek-skeleton {
     @apply animate-pulse rounded-ek bg-superficie-2;
   }
@@ -341,6 +397,22 @@
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Entrada suave de cada vista del panel y de bloques que aparecen (formularios, confirmaciones) */
+.ek-vista,
+.ek-panel-vista > :not(router-outlet) {
+  animation: ek-vista 0.28s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+/* El componente de cada ruta es inline por defecto: sin bloque no se anima el transform */
+.ek-panel-vista > :not(router-outlet) {
+  display: block;
+}
+@keyframes ek-vista {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
 }
 
