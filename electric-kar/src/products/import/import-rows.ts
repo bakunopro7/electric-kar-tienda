@@ -4,7 +4,12 @@
  * de datos, así que se prueba sin infraestructura.
  */
 
-export const MAX_FILAS = 2000;
+/**
+ * Tope por archivo. Cada fila se guarda y se indexa una por una dentro de la
+ * misma petición HTTP; con 1000 la carga termina con margen antes de los
+ * tiempos de espera habituales de un proxy (60 s).
+ */
+export const MAX_FILAS = 1000;
 
 export type EstadoImportable = 'BORRADOR' | 'PUBLICADO' | 'PROGRAMADO';
 
@@ -51,7 +56,7 @@ export interface Referencia {
 export interface Contexto {
   categorias: Referencia[];
   marcas: Referencia[];
-  /** SKU existente (tal cual está guardado) → id del producto. */
+  /** SKU existente (tal cual está guardado) → id del producto. Se compara sin distinguir mayúsculas. */
   productosPorSku: Map<string, string>;
 }
 

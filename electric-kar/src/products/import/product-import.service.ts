@@ -3,7 +3,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { CreateProductDto } from '../dto/create-product.dto';
 import { UpdateProductDto } from '../dto/update-product.dto';
 import { ProductsService } from '../products.service';
-import { parseCsv } from './csv';
+import { decodificarCsv, parseCsv } from './csv';
 import { DatosProducto, FilaPlan, leerTabla, planificar, resumir } from './import-rows';
 import { leerXlsx } from './workbook';
 
@@ -36,23 +36,19 @@ export class ProductImportService {
     const tabla = leerTabla(await this.leerMatriz(archivo));
     if (tabla.error) throw new BadRequestException(tabla.error);
 
-    // El SKU es único pero distingue mayúsculas en la base; buscamos también sus
-    // variantes para que "bat-001" actualice a "BAT-001" en vez de duplicarlo.
+    // El índice único del SKU distingue mayúsculas; aquí se compara en minúsculas
+    // para que "bat-001" actualice a "Bat-001" en vez de crear un duplicado.
     const skus = [
       ...new Set(
-        tabla.filas
-          .map((f) => f.valores.sku ?? '')
-          .filter(Boolean)
-          .flatMap((sku) => [sku, sku.toUpperCase(), sku.toLowerCase()]),
+        tabla.filas.map((f) => (f.valores.sku ?? '').toLowerCase()).filter(Boolean),
       ),
     ];
     const [categorias, marcas, productos] = await Promise.all([
       this.prisma.categoria.findMany({ select: { id: true, nombre: true, slug: true } }),
       this.prisma.marca.findMany({ select: { id: true, nombre: true, slug: true } }),
-      this.prisma.producto.findMany({
-        where: { sku: { in: skus } },
-        select: { id: true, sku: true },
-      }),
+      this.prisma.$queryRaw<{ id: string; sku: string }[]>`
+        SELECT id, sku FROM "Producto" WHERE lower(sku) = ANY(${skus}::text[])
+      `,
     ]);
 
     const plan = planificar(tabla, {
@@ -99,7 +95,7 @@ export class ProductImportService {
     const nombre = archivo.originalname.toLowerCase();
     try {
       if (nombre.endsWith('.xlsx')) return await leerXlsx(archivo.buffer);
-      if (nombre.endsWith('.csv')) return parseCsv(archivo.buffer.toString('utf8'));
+      if (nombre.endsWith('.csv')) return parseCsv(decodificarCsv(archivo.buffer));
     } catch {
       throw new BadRequestException('No se pudo leer el archivo. Verifica que no esté dañado.');
     }

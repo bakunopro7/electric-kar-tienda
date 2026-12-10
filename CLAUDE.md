@@ -73,7 +73,8 @@ Bootstrap de un entorno nuevo: `prisma:generate → prisma:deploy → db:seed �
   `.xlsx` o `.csv` devuelve la vista previa; con `?confirmar=true` guarda. El SKU decide: existente
   → actualiza solo las celdas con valor; nuevo → crea como BORRADOR. Categoría y marca se resuelven
   por nombre y no se crean solas. La lógica vive en `import-rows.ts` (pura, sin Prisma) para poder
-  probarla sin base de datos; máximo 2000 filas y 5 MB por archivo.
+  probarla sin base de datos; máximo 1000 filas y 5 MB por archivo. Los CSV de Excel en
+  Windows-1252 se detectan y se leen bien; el SKU se compara sin distinguir mayúsculas.
 - **Stripe:** el webhook necesita `rawBody` (activado en `main.ts`). Sin `STRIPE_SECRET_KEY` el
   checkout no completa el pago.
 - **Frontend — Screaming Architecture por canal:** `src/app/tienda/` (storefront) y

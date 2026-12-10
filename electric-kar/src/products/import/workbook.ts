@@ -43,6 +43,7 @@ export async function plantillaXlsx(): Promise<Buffer> {
     '5. Estado: Borrador, Publicado o Programado. Los productos nuevos sin estado entran como Borrador.',
     '6. Etiquetas separadas por coma. Imágenes: direcciones web completas (https://…), separadas por espacio.',
     '7. Los precios incluyen IVA.',
+    '8. Máximo 1000 productos y 5 MB por archivo.',
   ].forEach((linea, i) => {
     ayuda.addRow([linea]);
     if (i === 0) ayuda.getRow(1).font = { bold: true, size: 14 };

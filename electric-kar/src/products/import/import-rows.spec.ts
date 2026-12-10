@@ -1,5 +1,5 @@
-import { parseCsv } from './csv';
-import { Contexto, leerTabla, normalizar, parseNumero, planificar, resumir } from './import-rows';
+import { decodificarCsv, parseCsv } from './csv';
+import { Contexto, MAX_FILAS, leerTabla, normalizar, parseNumero, planificar, resumir } from './import-rows';
 import { leerXlsx, plantillaCsv, plantillaXlsx } from './workbook';
 
 const ctx: Contexto = {
@@ -27,6 +27,16 @@ describe('parseCsv', () => {
   });
 });
 
+describe('decodificarCsv', () => {
+  it('lee UTF-8 tal cual', () => {
+    expect(decodificarCsv(Buffer.from('Categoría;Baterías', 'utf8'))).toBe('Categoría;Baterías');
+  });
+
+  it('lee el CSV de Excel en Windows (Windows-1252) sin perder acentos', () => {
+    expect(decodificarCsv(Buffer.from('Categoría;Baterías;Señal', 'latin1'))).toBe('Categoría;Baterías;Señal');
+  });
+});
+
 describe('parseNumero', () => {
   it.each([
     ['1499', 1499],
@@ -51,6 +61,11 @@ describe('leerTabla', () => {
   it('salta filas vacías y conserva el número de fila de Excel', () => {
     const t = leerTabla([['Nombre', 'SKU'], [], ['Foco', 'A-1'], ['', ''], ['Faro', 'A-2']]);
     expect(t.filas.map((f) => f.fila)).toEqual([3, 5]);
+  });
+
+  it('rechaza archivos con más filas que el máximo', () => {
+    const filas = Array.from({ length: MAX_FILAS + 1 }, (_, i) => ['Foco', `A-${i}`]);
+    expect(leerTabla([['Nombre', 'SKU'], ...filas]).error).toContain(`el máximo por carga es ${MAX_FILAS}`);
   });
 
   it.each([

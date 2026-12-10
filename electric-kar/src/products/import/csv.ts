@@ -1,4 +1,17 @@
 /**
+ * Convierte los bytes de un CSV en texto. Excel en Windows guarda "CSV
+ * (delimitado por comas)" en Windows-1252, no en UTF-8: si los bytes no son
+ * UTF-8 válido se leen con esa codificación, para no perder acentos ni eñes.
+ */
+export function decodificarCsv(buffer: Uint8Array): string {
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(buffer);
+  } catch {
+    return new TextDecoder('windows-1252').decode(buffer);
+  }
+}
+
+/**
  * Lector de CSV sin dependencias. Acepta comillas dobles (con "" como escape),
  * saltos de línea dentro de comillas, BOM de UTF-8 y detecta el separador:
  * Excel en español exporta con punto y coma, no con coma.

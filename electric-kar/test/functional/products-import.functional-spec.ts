@@ -89,6 +89,35 @@ describe('Importación de productos (functional)', () => {
     expect(await prisma.producto.count()).toBe(3);
   });
 
+  it('encuentra el SKU aunque cambien las mayúsculas, sin crear un duplicado', async () => {
+    await prisma.producto.create({ data: { nombre: 'Mixto', sku: 'Mix-Ab1', precio: 10 } });
+
+    const res = await subir(true, 'SKU,Precio\nMIX-AB1,25\nmix-ab1,30\n');
+
+    expect(res.body.resumen).toEqual({ total: 2, crear: 0, actualizar: 1, errores: 1 });
+    expect(res.body.filas[1].errores[0]).toContain('repetido en el archivo');
+    const mixtos = await prisma.producto.findMany({ where: { nombre: 'Mixto' } });
+    expect(mixtos).toHaveLength(1);
+    expect(mixtos[0].sku).toBe('Mix-Ab1');
+    expect(Number(mixtos[0].precio)).toBe(25);
+  });
+
+  it('lee un CSV guardado por Excel en Windows-1252 (acentos en encabezados y datos)', async () => {
+    await prisma.categoria.create({ data: { nombre: 'Baterías', slug: 'baterias' } });
+    const bytes = Buffer.from('Nombre;SKU;Precio;Categoría\r\nBatería Señal;W-1;100;Baterías\r\n', 'latin1');
+
+    const res = await request(app.getHttpServer())
+      .post('/api/products/import?confirmar=true')
+      .set('Authorization', `Bearer ${token}`)
+      .attach('file', bytes, 'excel.csv');
+
+    expect(res.body.columnasIgnoradas).toEqual([]);
+    expect(res.body.resumen).toEqual({ total: 1, crear: 1, actualizar: 0, errores: 0 });
+    const p = await prisma.producto.findUnique({ where: { sku: 'W-1' }, include: { categoria: true } });
+    expect(p!.nombre).toBe('Batería Señal');
+    expect(p!.categoria?.nombre).toBe('Baterías');
+  });
+
   it('rechaza un archivo sin columna SKU o con formato no admitido', async () => {
     const sinSku = await subir(false, 'Nombre,Precio\nFoco,10\n');
     expect(sinSku.status).toBe(400);
