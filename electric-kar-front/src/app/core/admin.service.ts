@@ -105,6 +105,21 @@ export interface ActividadAdmin {
   usuario?: { id: string; nombre: string; correo: string };
 }
 
+/** Respuesta de la importación masiva de productos (vista previa o resultado). */
+export interface ImportacionResultado {
+  /** false = vista previa; true = los cambios ya se guardaron. */
+  aplicado: boolean;
+  resumen: { total: number; crear: number; actualizar: number; errores: number };
+  columnasIgnoradas: string[];
+  filas: {
+    fila: number;
+    sku: string;
+    nombre: string;
+    accion: 'crear' | 'actualizar' | 'error';
+    errores: string[];
+  }[];
+}
+
 /** Categorías y marcas comparten forma; solo la categoría tiene descripción. */
 export type TaxonomiaTipo = 'categorias' | 'marcas';
 
@@ -139,6 +154,24 @@ export class AdminService {
   }
   marcasAll() {
     return this.http.get<Marca[]>(`${this.api}/marcas`, this.ctx);
+  }
+
+  // --- Importación masiva de productos (Excel / CSV) ------------------------
+  /** Sin `confirmar` devuelve solo la vista previa; con `confirmar` guarda. */
+  importarProductos(file: File, confirmar: boolean) {
+    const fd = new FormData();
+    fd.append('file', file);
+    return this.http.post<ImportacionResultado>(`${this.api}/products/import`, fd, {
+      context: adminContext(),
+      params: confirmar ? { confirmar: 'true' } : {},
+    });
+  }
+  plantillaProductos(formato: 'xlsx' | 'csv') {
+    return this.http.get(`${this.api}/products/import/plantilla`, {
+      context: adminContext(),
+      params: { formato },
+      responseType: 'blob',
+    });
   }
 
   // --- Categorías y marcas (alta, edición y baja) ---------------------------

@@ -69,6 +69,11 @@ Bootstrap de un entorno nuevo: `prisma:generate → prisma:deploy → db:seed �
 - **CFDI:** el timbrado va por **Facturapi** (`src/cfdi/facturapi/`, `FACTURAPI_MODE=test|live`).
   También existe el camino propio de XML + sellado con CSD (`src/cfdi/xml/`, `src/cfdi/csd/`, CSD
   cifrado con `CSD_MASTER_KEY`). Guía: `electric-kar/docs/facturacion-cfdi-csd-pac.md`.
+- **Importación masiva de productos** (`src/products/import/`): `POST /api/products/import` con un
+  `.xlsx` o `.csv` devuelve la vista previa; con `?confirmar=true` guarda. El SKU decide: existente
+  → actualiza solo las celdas con valor; nuevo → crea como BORRADOR. Categoría y marca se resuelven
+  por nombre y no se crean solas. La lógica vive en `import-rows.ts` (pura, sin Prisma) para poder
+  probarla sin base de datos; máximo 2000 filas y 5 MB por archivo.
 - **Stripe:** el webhook necesita `rawBody` (activado en `main.ts`). Sin `STRIPE_SECRET_KEY` el
   checkout no completa el pago.
 - **Frontend — Screaming Architecture por canal:** `src/app/tienda/` (storefront) y

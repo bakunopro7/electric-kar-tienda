@@ -6,6 +6,7 @@ import { Categoria, Marca, Producto } from '@core/models';
 import { MoneyPipe } from '@shared/money.pipe';
 import { DeleteButtonComponent } from '@shared/delete-button.component';
 import { IconComponent } from '@shared/icon.component';
+import { ImportarProductosComponent } from '../importar/importar-productos.component';
 
 interface ProductoForm {
   nombre: string;
@@ -26,14 +27,25 @@ const VACIO: ProductoForm = {
 
 @Component({
   selector: 'ek-admin-productos',
-  imports: [FormsModule, MoneyPipe, DeleteButtonComponent, IconComponent],
+  imports: [FormsModule, MoneyPipe, DeleteButtonComponent, IconComponent, ImportarProductosComponent],
   template: `
     <div class="flex items-center justify-between gap-3">
       <h2 class="ek-panel-titulo">Productos</h2>
       @if (puedeEscribir()) {
-        <button type="button" class="btn-primary text-sm" (click)="nuevo()">Nuevo producto</button>
+        <div class="flex flex-wrap justify-end gap-2">
+          <button type="button" class="btn-outline text-sm" [attr.aria-expanded]="mostrarImportar()" (click)="mostrarImportar.set(!mostrarImportar())">
+            <ek-icon name="doc" class="h-4 w-4" /> Importar
+          </button>
+          <button type="button" class="btn-primary text-sm" (click)="nuevo()">
+            <ek-icon name="plus" class="h-4 w-4" /> Nuevo producto
+          </button>
+        </div>
       }
     </div>
+
+    @if (mostrarImportar()) {
+      <ek-importar-productos (importado)="recargar()" (cerrar)="mostrarImportar.set(false)" />
+    }
 
     @if (mostrarForm()) {
       <form (ngSubmit)="guardar()" class="card mt-4 grid gap-3 sm:grid-cols-2">
@@ -152,6 +164,7 @@ export class ProductosComponent {
   form: ProductoForm = { ...VACIO, imagenes: [] };
 
   readonly puedeEscribir = computed(() => this.auth.hasRole('ADMIN', 'SUPER'));
+  readonly mostrarImportar = signal(false);
 
   constructor() {
     this.admin.categoriasAll().subscribe((c) => this.categorias.set(c));
@@ -229,6 +242,9 @@ export class ProductosComponent {
   eliminar(p: Producto) {
     this.admin.eliminarProducto(p.id).subscribe(() => this.cargar());
   }
+
+  /** Tras una importación: vuelve a la primera página para ver lo nuevo. */
+  recargar() { this.page = 1; this.cargar(); }
 
   buscar() { this.page = 1; this.cargar(); }
   irPagina(n: number) { this.page = n; this.cargar(); }
