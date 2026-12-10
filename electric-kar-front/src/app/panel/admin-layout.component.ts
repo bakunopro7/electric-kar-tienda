@@ -83,6 +83,8 @@ export class AdminLayoutComponent {
     { label: 'Centro de control', path: '/admin/control', icon: 'shield', roles: ['SUPER'] },
     { label: 'Pedidos', path: '/admin/pedidos', icon: 'cart', roles: ['SUPER', 'ADMIN', 'VENDEDOR'] },
     { label: 'Productos', path: '/admin/productos', icon: 'box', roles: ['SUPER', 'ADMIN', 'VENDEDOR'] },
+    { label: 'Categorías', path: '/admin/categorias', icon: 'grid', roles: ['SUPER', 'ADMIN'] },
+    { label: 'Marcas', path: '/admin/marcas', icon: 'tag', roles: ['SUPER', 'ADMIN'] },
     { label: 'Clientes', path: '/admin/clientes', icon: 'user', roles: ['SUPER', 'ADMIN', 'VENDEDOR', 'CONTADOR'] },
     { label: 'Cupones', path: '/admin/cupones', icon: 'tag', roles: ['SUPER', 'ADMIN'] },
     { label: 'Reportes', path: '/admin/reportes', icon: 'chart' },

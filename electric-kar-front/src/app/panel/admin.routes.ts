@@ -35,6 +35,22 @@ export const ADMIN_ROUTES: Routes = [
         title: 'Panel · Productos',
       },
       {
+        path: 'categorias',
+        canActivate: [rolesGuard('SUPER', 'ADMIN')],
+        loadComponent: () =>
+          import('@panel/catalogo/taxonomias/taxonomias.component').then((m) => m.TaxonomiasComponent),
+        data: { tipo: 'categorias' },
+        title: 'Panel · Categorías',
+      },
+      {
+        path: 'marcas',
+        canActivate: [rolesGuard('SUPER', 'ADMIN')],
+        loadComponent: () =>
+          import('@panel/catalogo/taxonomias/taxonomias.component').then((m) => m.TaxonomiasComponent),
+        data: { tipo: 'marcas' },
+        title: 'Panel · Marcas',
+      },
+      {
         path: 'clientes',
         canActivate: [rolesGuard('SUPER', 'ADMIN', 'VENDEDOR', 'CONTADOR')],
         loadComponent: () =>
